@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>درگاه پرداخت — خاک و دست</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="./css/webfont.css" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/payment.css" />
+  </head>
+  <body>
+    <div class="payment-page-wrapper">
+      <!-- کارت درگاه پرداخت -->
+      <div class="payment-card">
+        <div class="payment-header">
+          <i class="fa-solid fa-shield-halved"></i>
+          <h1>درگاه پرداخت اینترنتی</h1>
+          <p>پرداخت امن (شبیه‌سازی شده)</p>
+        </div>
+
+        <div class="payment-info">
+          <div class="info-row">
+            <span>شماره سفارش:</span>
+            <strong id="pay-order-id">-</strong>
+          </div>
+          <div class="info-row">
+            <span>مبلغ قابل پرداخت:</span>
+            <strong id="pay-amount" class="price">-</strong>
+          </div>
+        </div>
+
+        <div class="payment-form">
+          <!-- فیلدهای فرضی برای زیبایی بیشتر -->
+          <div class="input-group">
+            <label>شماره کارت</label>
+            <input
+              type="text"
+              placeholder="xxxx-xxxx-xxxx-xxxx"
+              disabled
+              value="6104-3378-1234-5678"
+            />
+          </div>
+          <div class="input-group-row">
+            <div class="input-group">
+              <label>تاریخ انقضا</label>
+              <input type="text" placeholder="MM/YY" disabled value="12/08" />
+            </div>
+            <div class="input-group">
+              <label>CVV2</label>
+              <input type="text" placeholder="***" disabled value="***" />
+            </div>
+          </div>
+          <p class="hint-text">
+            این یک درگاه تستی است و هیچ پولی کسر نخواهد شد.
+          </p>
+        </div>
+
+        <div class="payment-actions">
+          <button id="btn-pay-success" class="btn-pay success">
+            <i class="fa-solid fa-check"></i> پرداخت موفق
+          </button>
+          <button id="btn-pay-cancel" class="btn-pay cancel">
+            <i class="fa-solid fa-xmark"></i> انصراف
+          </button>
+        </div>
+      </div>
+
+      <!-- مودال لودینگ پرداخت -->
+      <div id="paymentLoading" class="payment-loading hidden">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        <p>در حال اتصال به بانک...</p>
+      </div>
+    </div>
+
+    <!-- اسکریپت‌ها -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script type="module" src="./js/payment.js"></script>
+  </body>
+</html>

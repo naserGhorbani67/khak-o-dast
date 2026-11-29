@@ -209,7 +209,7 @@ const placeOrder = async (event) => {
     statusModal.classList.remove("hidden");
     statusModalIcon.src = "./imges/success.png";
     statusModalText.innerHTML =
-      "سفارش شما با موفقیت ثبت شد! در حال انتقال به پنل کاربری ...";
+      "سفارش شما با موفقیت ثبت شد! در حال انتقال به درگاه پرداخت امن ...";
 
     // خالی کردن فرم فقط در حالت موفقیت
     toEmptyInputscheckoutShoppingCart(
@@ -220,7 +220,7 @@ const placeOrder = async (event) => {
     );
 
     setTimeout(() => {
-      window.location.href = "profile.html";
+      window.location.href = `payment.html?id=${orderId}`;
     }, 3000);
   } catch (error) {
     console.error("خطا در ثبت سفارش", error);

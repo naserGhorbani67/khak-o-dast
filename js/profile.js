@@ -15,6 +15,8 @@ const emptyAddressState = document.querySelector("#empty-address-state");
 const messageEmptyAddressState = document.querySelector(
   "#empty-address-state p",
 );
+// payment success elems
+const alertBox = document.querySelector("#paymentSuccessAlert");
 
 const loadProfileData = async () => {
   try {
@@ -167,6 +169,23 @@ const loadUserOrders = async (userId) => {
     console.error("خطا در دریافت سفارش‌ها:", error);
   }
 };
+const checkPaymentStatus = () => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const paymentStatus = urlParams.get("payment");
+  if (paymentStatus === "success") {
+    if (alertBox) {
+      alertBox.classList.remove("hidden");
+      window.history.replaceState({}, document.title, window.location.pathname);
+
+      setTimeout(() => {
+        alertBox.style.opacity = "0";
+        alertBox.style.transition = "opacity 0.5s ease";
+        setTimeout(() => alertBox.classList.add("hidden"), 700);
+      }, 4000);
+    }
+  }
+};
 document.addEventListener("DOMContentLoaded", () => {
   loadProfileData();
+  checkPaymentStatus();
 });

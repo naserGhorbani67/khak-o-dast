@@ -1,0 +1,187 @@
+/* استایل‌های صفحه درگاه پرداخت */
+
+.payment-page-wrapper {
+  background-color: var(--sand-light);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  font-family: inherit;
+}
+
+.payment-card {
+  background-color: var(--paper);
+  width: 100%;
+  max-width: 450px;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(44, 34, 26, 0.1);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  margin: 20px;
+}
+
+.payment-header {
+  background-color: var(--sand);
+  padding: 20px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.payment-header i {
+  font-size: 40px;
+  color: var(--clay);
+  margin-bottom: 10px;
+}
+
+.payment-header h1 {
+  margin: 0 0 5px 0;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.payment-header p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.payment-info {
+  padding: 20px;
+  background-color: var(--paper);
+  border-bottom: 1px dashed var(--line);
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.info-row:last-child {
+  margin-bottom: 0;
+}
+
+.info-row span {
+  color: var(--ink-soft);
+}
+
+.info-row strong {
+  color: var(--ink);
+}
+
+.info-row .price {
+  color: var(--clay-dark);
+  font-size: 16px;
+}
+
+.payment-form {
+  padding: 20px;
+}
+
+.input-group {
+  margin-bottom: 15px;
+}
+
+.input-group label {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-bottom: 5px;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background-color: var(--sand-light);
+  color: var(--ink);
+  font-family: inherit;
+  direction: ltr;
+  text-align: left;
+}
+
+.input-group-row {
+  display: flex;
+  gap: 15px;
+}
+
+.input-group-row .input-group {
+  flex: 1;
+}
+
+.hint-text {
+  text-align: center;
+  font-size: 12px;
+  color: #b24a2b;
+  margin-top: 10px;
+}
+
+.payment-actions {
+  padding: 20px;
+  display: flex;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.btn-pay {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-pay.success {
+  background-color: #2e7d32;
+  color: white;
+}
+
+.btn-pay.success:hover {
+  background-color: #1b5e20;
+}
+
+.btn-pay.cancel {
+  background-color: #e0e0e0;
+  color: #333;
+}
+
+.btn-pay.cancel:hover {
+  background-color: #d1d1d1;
+}
+
+/* لودینگ پرداخت */
+.payment-loading {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(250, 249, 246, 0.9);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.payment-loading i {
+  font-size: 50px;
+  color: var(--clay);
+  margin-bottom: 20px;
+}
+
+.payment-loading p {
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.hidden {
+  display: none !important;
+}

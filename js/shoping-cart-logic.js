@@ -42,9 +42,17 @@ const saveGuestCart = (cart) => {
 };
 // تابع اصلی افزودن به سبد خرید
 export const addToCart = async (productId, quantity = 1) => {
+  // چک کردن اینکه آیا کاربر قبلا لاگین کرده است (حتی اگر اینترنت قطع باشد)
+  const hasAuthToken = Object.keys(localStorage).some(
+    (key) => key.startsWith("sb-") && key.endsWith("-auth-token"),
+  );
   const {
     data: { user },
   } = await clientSupabase.auth.getUser();
+  // اگر این بلوک true باشد یعنی اینترنت قطع است
+  if (hasAuthToken && !user) {
+    throw new Error("offline");
+  }
   if (user) {
     // بخش کاربر لاگین شده (دیتابیس)
     // چک میکنیم که آیا این محصول از قبل در سبد کاربر هست یا نه

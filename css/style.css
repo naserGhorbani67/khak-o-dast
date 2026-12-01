@@ -98,7 +98,7 @@ img {
 }
 .disable {
   opacity: 0.3;
-  pointer-events: note !important;
+  pointer-events: none !important;
   cursor: not-allowed !important;
 }
 header.nav {

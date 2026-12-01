@@ -52,13 +52,18 @@ const renderShoppingCart = async () => {
               <div class="cart-item-name">${product.name}</div>
               <div class="cart-item-price">
                 ${product.price.toLocaleString("fa-IR")} تومان
-              </div>
+            </div>
 
               <!-- دکمه‌های افزایش و کاهش تعداد -->
+            <div class="qty-controls" id="qty-controls-${product.id}">
               <div class="cart-item-qty">
-                <button class="decrease-btn" data-id="${product.id}">-</button>
-                <span>${quantity}</span>
-                <button class="increase-btn" data-id="${product.id}">+</button>
+                  <button class="decrease-btn" data-id="${product.id}">-</button>
+                  <span>${quantity}</span>
+                  <button class="increase-btn" data-id="${product.id}">+</button>
+              </div>
+              <div class="qty-loading hidden " id="qty-loading-${product.id}">
+                  <i class="fa-solid fa-spinner fa-spin"></i>
+              </div>
               </div>
             </div>
 
@@ -111,80 +116,141 @@ document.addEventListener("click", async (e) => {
   if (e.target.closest(".increase-btn")) {
     const btn = e.target.closest(".increase-btn");
     const productId = btn.getAttribute("data-id");
+    // پیداکردن کانتینر دکمه ها و لودینگ
+    const qtyLoading = document.querySelector(`#qty-loading-${productId}`);
+    const qtyControl = document.querySelector(`#qty-controls-${productId}`);
 
-    const {
-      data: { user },
-    } = await clientSupabase.auth.getUser();
-    if (user) {
-      // اگر لاگین است در دیتابیس آبدیت کن
-      const { data: existingItem } = await clientSupabase
-        .from("carts")
-        .select("*")
-        .eq("user_id", user.id)
-        .eq("product_id", productId)
-        .single();
-      if (existingItem) {
-        await clientSupabase
-          .from("carts")
-          .update({ quantity: existingItem.quantity + 1 })
-          .eq("id", existingItem.id);
-      }
-    } else {
-      // اگر مهمان است در لوکال استوریج آبدیت کن
-      const cart = await getCart();
-      const item = cart.find((i) => i.id === productId);
-      if (item) {
-        item.quantity += 1;
-        localStorage.setItem(GUEST_CART_KEY, JSON.stringify(cart));
-      }
+    // غیرفعال کردن دکمه ها و نمایش لودینگ
+    if (qtyControl) {
+      qtyControl.classList.add("disable");
+      qtyControl.disabled = true;
     }
-    await renderShoppingCart();
-    await updateCartBadge();
+    if (qtyLoading) qtyLoading.classList.remove("hidden");
+
+    try {
+      const hasAuthToken = Object.keys(localStorage).some(
+        (key) => key.startsWith("sb-") && key.endsWith("-auth-token"),
+      );
+      const {
+        data: { user },
+      } = await clientSupabase.auth.getUser();
+      if (hasAuthToken && !user) {
+        throw new Error("offline");
+      }
+      if (user) {
+        // اگر لاگین است در دیتابیس آبدیت کن
+        const { data: existingItem } = await clientSupabase
+          .from("carts")
+          .select("*")
+          .eq("user_id", user.id)
+          .eq("product_id", productId)
+          .single();
+        if (existingItem) {
+          await clientSupabase
+            .from("carts")
+            .update({ quantity: existingItem.quantity + 1 })
+            .eq("id", existingItem.id);
+        }
+      } else {
+        // اگر مهمان است در لوکال استوریج آبدیت کن
+        const cart = await getCart();
+        const item = cart.find((i) => i.id === productId);
+        if (item) {
+          item.quantity += 1;
+          localStorage.setItem(GUEST_CART_KEY, JSON.stringify(cart));
+        }
+      }
+      await renderShoppingCart();
+      await updateCartBadge();
+    } catch (error) {
+      console.error("خطا در افزایش تعداد:", error);
+      if (error.message === "offline" || !navigator.onLine) {
+        alert("لطفا اتصال به اینترنت را بررسی کنید");
+      }
+    } finally {
+      if (qtyControl) {
+        qtyControl.classList.remove("disable");
+        qtyControl.disabled = false;
+      }
+      if (qtyLoading) qtyLoading.classList.add("hidden");
+    }
   }
   // دکمه کاهش (-)
   if (e.target.closest(".decrease-btn")) {
     const btn = e.target.closest(".decrease-btn");
     const productId = btn.getAttribute("data-id");
-    const {
-      data: { user },
-    } = await clientSupabase.auth.getUser();
-    if (user) {
-      // اگر لاگین است در دیتابیس بررسی و آبدیت کن
-      const { data: existingItem } = await clientSupabase
-        .from("carts")
-        .select("*")
-        .eq("user_id", user.id)
-        .eq("product_id", productId)
-        .single();
-      if (existingItem) {
-        if (existingItem.quantity > 1) {
-          await clientSupabase
-            .from("carts")
-            .update({ quantity: existingItem.quantity - 1 })
-            .eq("id", existingItem.id);
-        } else {
-          productToDeleteId = productId;
-          deleteModal.classList.remove("hidden");
-        }
-      }
-    } else {
-      // اگر مهمان است در لوکال استوریج آبدیت کن
-      const cart = await getCart();
-      const item = cart.find((i) => i.id === productId);
-      if (item) {
-        if (item.quantity > 1) {
-          item.quantity -= 1;
-          localStorage.setItem(GUEST_CART_KEY, JSON.stringify(cart));
-        } else {
-          // اگر تعداد یک بود و کاربر کمتر کرد محصول حذف شود
-          productToDeleteId = productId;
-          deleteModal.classList.remove("hidden");
-        }
-      }
+
+    // پیداکردن کانتینر دکمه ها و لودینگ
+    const qtyLoading = document.querySelector(`#qty-loading-${productId}`);
+    const qtyControl = document.querySelector(`#qty-controls-${productId}`);
+
+    // غیرفعال کردن دکمه ها و نمایش لودینگ
+    if (qtyControl) {
+      qtyControl.classList.add("disable");
+      qtyControl.disabled = true;
     }
-    await renderShoppingCart();
-    await updateCartBadge();
+    if (qtyLoading) qtyLoading.classList.remove("hidden");
+
+    const hasAuthToken = Object.keys(localStorage).some(
+      (key) => key.startsWith("sb-") && key.endsWith("-auth-token"),
+    );
+    try {
+      const {
+        data: { user },
+      } = await clientSupabase.auth.getUser();
+      if (hasAuthToken && !user) {
+        throw new Error("offline");
+      }
+      if (user) {
+        // اگر لاگین است در دیتابیس بررسی و آبدیت کن
+        const { data: existingItem } = await clientSupabase
+          .from("carts")
+          .select("*")
+          .eq("user_id", user.id)
+          .eq("product_id", productId)
+          .single();
+        if (existingItem) {
+          if (existingItem.quantity > 1) {
+            await clientSupabase
+              .from("carts")
+              .update({ quantity: existingItem.quantity - 1 })
+              .eq("id", existingItem.id);
+          } else {
+            productToDeleteId = productId;
+            deleteModal.classList.remove("hidden");
+          }
+        }
+      } else {
+        // اگر مهمان است در لوکال استوریج آبدیت کن
+        const cart = await getCart();
+        const item = cart.find((i) => i.id === productId);
+        if (item) {
+          if (item.quantity > 1) {
+            item.quantity -= 1;
+            localStorage.setItem(GUEST_CART_KEY, JSON.stringify(cart));
+          } else {
+            // اگر تعداد یک بود و کاربر کمتر کرد محصول حذف شود
+            productToDeleteId = productId;
+            deleteModal.classList.remove("hidden");
+          }
+        }
+      }
+      await renderShoppingCart();
+      await updateCartBadge();
+    } catch {
+      console.error("خطا در افزایش تعداد:", error);
+      if (error.message === "offline" || !navigator.onLine) {
+        alert("لطفا اتصال به اینترنت را بررسی کنید");
+      }
+    } finally {
+      if (qtyControl) {
+        qtyControl.classList.remove("disable");
+        qtyControl.disabled = false;
+      }
+      if (qtyLoading) qtyLoading.classList.add("hidden");
+    }
   }
+
   //   دکمه حذف (سطل زباله)
   if (e.target.closest(".cart-item-remove")) {
     const btn = e.target.closest(".cart-item-remove");

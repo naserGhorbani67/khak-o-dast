@@ -99,7 +99,16 @@
   color: var(--clay);
   font-weight: bold;
 }
-
+.qty-controls {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 1rem;
+}
+.qty-loading i {
+  font-size: 1.2rem;
+  color: var(--clay);
+}
 /* انتخابگر تعداد در سبد */
 .cart-item-qty {
   display: flex;

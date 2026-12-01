@@ -157,19 +157,31 @@ document.addEventListener("click", async (e) => {
   if (e.target.closest(".add-to-cart-btn")) {
     const btn = e.target.closest(".add-to-cart-btn");
     const productId = btn.getAttribute("data-id"); // گرفتن آیدی از دکمه
-    await addToCart(productId, 1); // فراخوانی تابع با تعداد ۱
-    await updateCartBadge();
 
     // تغییر موقت متن دکمه برای بازخورد به کاربر
     const originalText = btn.innerHTML;
-    btn.innerHTML = '<i class="fa-solid fa-check"></i> اضافه شد';
+    btn.innerHTML =
+      '<i class="fa-solid fa-spinner fa-spin"></i>  در حال افزودن ...';
     btn.disabled = true;
     btn.classList.add("disable");
-    setTimeout(() => {
-      btn.innerHTML = originalText;
-      btn.disabled = false;
-      btn.classList.remove("disable");
-    }, 1500);
+    try {
+      await addToCart(productId, 1); // فراخوانی تابع با تعداد ۱
+      await updateCartBadge();
+
+      btn.innerHTML = '<i class="fa-solid fa-check"></i> اضافه شد';
+    } catch (error) {
+      console.error("خطا در افزودن به سبد خرید", error);
+      if (error.message === "offline" || !navigator.onLine) {
+        alert("لطفا اتصال به اینترنت را بررسی کنید");
+      }
+      btn.innerHTML = "خطا! دوباره تلاش کنید";
+    } finally {
+      setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        btn.classList.remove("disable");
+      }, 1500);
+    }
   }
 });
 function render() {

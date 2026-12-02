@@ -127,6 +127,8 @@ const resultsMeta = document.getElementById("resultsMeta");
 const pagination = document.getElementById("pagination");
 const chips = document.querySelectorAll(".chip");
 const searchInput = document.getElementById("searchInput");
+// loading elems
+const productsLoadingState = document.querySelector("#productsLoadingState");
 
 function formatPrice(n) {
   return n.toLocaleString("fa-IR");
@@ -141,6 +143,9 @@ function getFiltered() {
   });
 }
 const fetchProducts = async () => {
+  productsLoadingState.classList.remove("hidden");
+  grid.style.display = "none";
+  emptyState.classList.add("hidden");
   try {
     const { data, error } = await clientSupabase.from("products").select("*");
     if (error) throw error;
@@ -148,7 +153,12 @@ const fetchProducts = async () => {
     render();
   } catch (error) {
     console.error("خطا در دریافت محصولات", error);
-    grid.innerHTML = `<p style="text-align:center; width:100% grid-column:1/-1;color:red">خطا در بارگذاری محصولات</p>`;
+    if (grid) {
+      grid.style.display = "grid";
+      grid.innerHTML = `<p style="text-align:center; width:100% grid-column:1/-1;color:red">خطا در بارگذاری محصولات</p>`;
+    }
+  } finally {
+    if (productsLoadingState) productsLoadingState.classList.add("hidden");
   }
 };
 // مدیریت کلیک روی دکمه‌های افزودن به سبد در صفحه محصولات
@@ -226,9 +236,13 @@ function render() {
   `,
     )
     .join("");
-
-  emptyState.classList.toggle("hidden", filtered.length !== 0);
-  grid.style.display = filtered.length ? "grid" : "none";
+  if (filtered.length === 0) {
+    if (emptyState) emptyState.classList.remove("hidden");
+    if (grid) grid.style.display = "none";
+  } else {
+    if (emptyState) emptyState.classList.add("hidden");
+    if (grid) grid.style.display = "grid";
+  }
 
   renderPagination(totalPages);
 }

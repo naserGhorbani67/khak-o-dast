@@ -770,7 +770,7 @@ section {
   margin: 0;
 }
 .hidden {
-  display: none;
+  display: none !important;
 }
 .contact-form textarea {
   min-height: 110px;

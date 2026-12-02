@@ -128,9 +128,13 @@
           <!-- card load form js -->
         </div>
 
-        <div class="empty-state" id="emptyState">
+        <div class="empty-state hidden" id="emptyState">
           <div class="t">محصولی پیدا نشد</div>
           <div>دسته یا عبارت جستجوی دیگری را امتحان کنید.</div>
+        </div>
+        <div id="productsLoadingState" class="products-loading-state hidden">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <p>در حال دریافت محصولات ...</p>
         </div>
 
         <div class="pagination" id="pagination"></div>
